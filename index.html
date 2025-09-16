@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Responsive QR Generator with Dark Mode</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f0f2f5;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+      padding: 20px;
+      transition: background 0.3s, color 0.3s;
+    }
+    .container {
+      background: white;
+      padding: 25px;
+      border-radius: 15px;
+      box-shadow: 0px 4px 15px rgba(0, 0, 0, 0.1);
+      text-align: center;
+      width: 100%;
+      max-width: 450px;
+      transition: background 0.3s, color 0.3s;
+    }
+    h1 {
+      font-size: 22px;
+      margin-bottom: 20px;
+    }
+    input, select, button {
+      margin: 8px 0;
+      padding: 12px;
+      width: 100%;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      font-size: 14px;
+      box-sizing: border-box;
+      transition: background 0.3s, color 0.3s, border 0.3s;
+    }
+    input[type="color"] {
+      width: 48%;
+      height: 45px;
+      border: none;
+      cursor: pointer;
+    }
+    .color-box {
+      display: flex;
+      justify-content: space-between;
+      gap: 4%;
+    }
+    button {
+      background: #007bff;
+      color: white;
+      border: none;
+      cursor: pointer;
+      font-weight: bold;
+      transition: background 0.3s;
+    }
+    button:hover {
+      background: #0056b3;
+    }
+    #qrcode {
+      margin-top: 20px;
+      display: flex;
+      justify-content: center;
+    }
+    #qrcode canvas, #qrcode img {
+      max-width: 100%;
+      height: auto;
+    }
+
+    /* Dark mode styles */
+    body.dark {
+      background: #121212;
+      color: #f0f0f0;
+    }
+    body.dark .container {
+      background: #1e1e1e;
+      color: #f0f0f0;
+      box-shadow: 0px 4px 15px rgba(255, 255, 255, 0.1);
+    }
+    body.dark input, body.dark select {
+      background: #2a2a2a;
+      color: #f0f0f0;
+      border: 1px solid #555;
+    }
+    body.dark button {
+      background: #2196f3;
+    }
+    body.dark button:hover {
+      background: #0b7dda;
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 600px) {
+      h1 {
+        font-size: 18px;
+      }
+      input, select, button {
+        font-size: 13px;
+        padding: 10px;
+      }
+      input[type="color"] {
+        height: 40px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h1>🌗 QR Generator</h1>
+    <button onclick="toggleDarkMode()">🌙 Toggle Dark Mode</button>
+    <input type="text" id="text" placeholder="Enter text or URL">
+
+    <select id="template" onchange="applyTemplate()">
+      <option value="custom">-- Choose a Template --</option>
+      <option value="classic">Classic Black & White</option>
+      <option value="blue">Blue Gradient</option>
+      <option value="rainbow">Rainbow Dots</option>
+      <option value="gold">Luxury Gold</option>
+    </select>
+
+    <div class="color-box">
+      <input type="color" id="gradient1" value="#000000">
+      <input type="color" id="gradient2" value="#ffffff">
+    </div>
+
+    <select id="gradientType">
+      <option value="linear">Linear</option>
+      <option value="radial">Radial</option>
+    </select>
+
+    <select id="style">
+      <option value="square">Square</option>
+      <option value="dots">Dots</option>
+      <option value="rounded">Rounded</option>
+      <option value="classy">Classy</option>
+    </select>
+
+    <input type="text" id="logo" placeholder="Logo URL (optional)">
+    
+    <button onclick="generateQR()">Generate QR Code</button>
+    <div id="qrcode"></div>
+    <button id="downloadBtn" style="display:none;" onclick="downloadQR()">⬇ Download QR</button>
+  </div>
+
+  <!-- QR Code Styling library -->
+  <script src="https://cdn.jsdelivr.net/npm/qr-code-styling/lib/qr-code-styling.js"></script>
+  <script>
+    let qrCode;
+
+    // Dark mode toggle
+    function toggleDarkMode() {
+      document.body.classList.toggle("dark");
+    }
+
+    // Apply template settings
+    function applyTemplate() {
+      const template = document.getElementById("template").value;
+      const gradient1 = document.getElementById("gradient1");
+      const gradient2 = document.getElementById("gradient2");
+      const gradientType = document.getElementById("gradientType");
+      const style = document.getElementById("style");
+
+      if (template === "classic") {
+        gradient1.value = "#000000";
+        gradient2.value = "#ffffff";
+        gradientType.value = "linear";
+        style.value = "square";
+      } 
+      else if (template === "blue") {
+        gradient1.value = "#00c6ff";
+        gradient2.value = "#0072ff";
+        gradientType.value = "linear";
+        style.value = "rounded";
+      }
+      else if (template === "rainbow") {
+        gradient1.value = "#ff6a00";
+        gradient2.value = "#ee0979";
+        gradientType.value = "radial";
+        style.value = "dots";
+      }
+      else if (template === "gold") {
+        gradient1.value = "#ffd700";
+        gradient2.value = "#ffb347";
+        gradientType.value = "linear";
+        style.value = "classy";
+      }
+    }
+
+    function generateQR() {
+      const text = document.getElementById("text").value;
+      const gradient1 = document.getElementById("gradient1").value;
+      const gradient2 = document.getElementById("gradient2").value;
+      const gradientType = document.getElementById("gradientType").value;
+      const style = document.getElementById("style").value;
+      const logo = document.getElementById("logo").value;
+
+      if (!text) {
+        alert("Please enter text or URL");
+        return;
+      }
+
+      // Adjust QR size based on screen width
+      let size = window.innerWidth < 600 ? 200 : 280;
+
+      // Clear old QR
+      document.getElementById("qrcode").innerHTML = "";
+
+      qrCode = new QRCodeStyling({
+        width: size,
+        height: size,
+        data: text,
+        image: logo || undefined,
+        dotsOptions: {
+          gradient: {
+            type: gradientType,
+            colorStops: [
+              { offset: 0, color: gradient1 },
+              { offset: 1, color: gradient2 }
+            ]
+          },
+          type: style
+        },
+        backgroundOptions: {
+          color: "#ffffff"
+        },
+        imageOptions: {
+          crossOrigin: "anonymous",
+          margin: 10
+        }
+      });
+
+      qrCode.append(document.getElementById("qrcode"));
+      document.getElementById("downloadBtn").style.display = "block";
+    }
+
+    function downloadQR() {
+      qrCode.download({ name: "responsive_qr", extension: "png" });
+    }
+  </script>
+
+</body>
+</html>
